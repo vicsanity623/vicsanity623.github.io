@@ -10,6 +10,8 @@ firebase-debug.log*
 venv/
 __pycache__/
 *.py[cod]
+server
+remote-config.js
 
 # Local environment files and private credentials
 .env

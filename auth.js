@@ -24,6 +24,10 @@ if (button) {
   try {
     const auth = getAuth(initializeApp(firebaseConfig));
     const provider = new GoogleAuthProvider();
+    window.PRISM_AUTH = {
+      isSignedIn: () => Boolean(auth.currentUser),
+      getIdToken: async () => auth.currentUser ? auth.currentUser.getIdToken() : null
+    };
 
     button.addEventListener("click", async () => {
       button.disabled = true;
@@ -49,6 +53,7 @@ if (button) {
         ? `Sign out · ${user.displayName || user.email || "Google account"}`
         : "Sign in with Google";
       button.setAttribute("aria-label", user ? "Sign out of Google account" : "Sign in with Google");
+      window.dispatchEvent(new CustomEvent("prism-auth-state", { detail: { signedIn: Boolean(user) } }));
     });
   } catch (error) {
     console.error("Firebase Auth could not initialize", error);

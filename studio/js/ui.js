@@ -21,6 +21,7 @@ import { AI_MODELS } from './demucs/constants.js?v=11';
 import { bandEnergies, integratedLoudness, peakOf, rmsOf, correlation, BAND_RANGES, fmtDb } from './dsp.js?v=11';
 
 import { probeLocalServer, probeAllLocalServers, separateWithLocalServer, audioBufferToWav16, pcmWavToFloat } from './ai-local.js?v=11';
+import { probeRemoteServer, separateWithRemoteServer } from './ai-remote.js?v=12';
 
 function isMobileBrowser() {
   const n = navigator;
@@ -40,7 +41,8 @@ const ui = {
   lastMeterPaint: 0,
   aiBusy: false,
   aiDownloading: false,
-  localServer: null
+  localServer: null,
+  remoteHealth: null
 };
 
 /* ═══════ init ═══════ */
@@ -58,10 +60,7 @@ export function initUI() {
   session.on('change', onSessionChange);
   session.on('undoState', updateUndoButtons);
 
-  // Packaged app: the bundled model servers take a few seconds to boot.
-  // Re-probe periodically so the local-engine options unlock themselves.
-  if (ui.localProbeTimer) clearInterval(ui.localProbeTimer);
-  ui.localProbeTimer = setInterval(() => { refreshLocalServer().catch(() => {}); }, 4000);
+  window.addEventListener('prism-auth-state', () => updateSeparateLabel());
 
   initViews({
     seek: (t, keepPlaying = false) => {
@@ -164,6 +163,7 @@ function remapBuffer(oldId, newId) {
 }
 
 function setSource(id) {
+  if (ui.sourceId !== id && $('#remoteAudioConsent')) $('#remoteAudioConsent').checked = false;
   ui.sourceId = id;
   view.spectroSourceId = id;
   const meta = getBufferMeta(id);
@@ -350,9 +350,11 @@ function wireLeftPanel() {
   $('#aiModelSel').addEventListener('change', () => {
     savePrefs();
     applyAiEngineVisibility();
+    if (isRemoteModelSelected()) refreshRemoteServer().catch(() => {});
     updateSeparateLabel();
   });
   $('#btnAiModel').addEventListener('click', () => downloadAiModel(true));
+  $('#remoteAudioConsent').addEventListener('change', updateSeparateLabel);
 
   const outs = [['pFft', 'oFft', v => [1024, 2048, 4096][+v]], ['pCenter', 'oCenter', v => (+v).toFixed(2)],
   ['pHarm', 'oHarm', v => (+v).toFixed(2)], ['pTrans', 'oTrans', v => (+v).toFixed(2)],
@@ -401,7 +403,10 @@ function collectSepParams() {
 }
 
 async function runSeparation() {
-  if (ui.sepMode === 'ai') return isLocalModelSelected() ? runLocalAISeparation() : runAISeparation();
+  if (ui.sepMode === 'ai') {
+    if (isRemoteModelSelected()) return runRemoteAISeparation();
+    return isLocalModelSelected() ? runLocalAISeparation() : runAISeparation();
+  }
   const srcId = separationSourceId();
   if (!srcId) { toast('Import audio first', 'err'); return; }
   const meta = getBufferMeta(srcId);
@@ -444,25 +449,45 @@ function aiModelDef() {
 }
 const isLocalModelSelected = () => ($('#aiModelSel')?.value || '').startsWith('local-');
 const localModelId = () => ($('#aiModelSel')?.value || 'local-htdemucs_ft').replace(/^local-/, '');
+const isRemoteModelSelected = () => ($('#aiModelSel')?.value || '').startsWith('remote-');
+const remoteModelId = () => ($('#aiModelSel')?.value || '').replace(/^remote-/, '');
+const REMOTE_MODELS = [
+  ['remote-mdxnet_voc_ft', 'MDX-Net Voc-FT', 'MDX-Net Voc-FT separates vocals and instrumental on your iMac.'],
+  ['remote-mdxnet_main', 'MDX-Net Main', 'MDX-Net Main separates vocals and instrumental on your iMac.'],
+  ['remote-htdemucs_ft', 'HTDemucs-FT', 'HTDemucs-FT runs on your iMac and returns four stems.'],
+  ['remote-htdemucs', 'HTDemucs', 'HTDemucs runs on your iMac and returns four stems.'],
+  ['remote-htdemucs_6s', 'HTDemucs-6S', 'HTDemucs-6S runs on your iMac and returns six stems.']
+];
 
 function toggleAiPanel() {
   const isAi = ui.sepMode === 'ai';
   $('#aiPanel').hidden = !isAi;
   $('#sepAdvanced').style.display = isAi ? 'none' : '';
-  refreshLocalServer();           // always probe — cheap & idempotent
-  if (isAi) { refreshAiStatus(); applyAiEngineVisibility(); }
+  refreshLocalServer();
+  if (ui.remoteProbeTimer) clearInterval(ui.remoteProbeTimer);
+  ui.remoteProbeTimer = null;
+  if (isAi) {
+    refreshRemoteServer().catch(() => {});
+    ui.remoteProbeTimer = setInterval(() => refreshRemoteServer().catch(() => {}), 15000);
+    applyAiEngineVisibility();
+    if (!isRemoteModelSelected()) refreshAiStatus();
+  }
   updateSeparateLabel();
 }
 
 function applyAiEngineVisibility() {
   const local = isLocalModelSelected();
-  $('#btnAiModel').hidden = local;
-  $('#aiStatus').hidden = local;
-  $('#aiMetaBrowser').hidden = local;
+  const remote = isRemoteModelSelected();
+  const browser = !local && !remote;
+  $('#btnAiModel').hidden = !browser;
+  $('#aiStatus').hidden = !browser;
+  $('#aiMetaBrowser').hidden = !browser;
   $('#aiLocalRow').hidden = true;
+  $('#aiRemoteRow').hidden = ui.sepMode !== 'ai';
+  $('#remoteConsentWrap').hidden = !remote;
   const mobileWarning = $('#aiMobileWarning');
-  if (mobileWarning) mobileWarning.hidden = !(MOBILE_AI_BLOCKED && ui.sepMode === 'ai');
-  if (MOBILE_AI_BLOCKED) $('#btnAiModel').disabled = true;
+  if (mobileWarning) mobileWarning.hidden = !(MOBILE_AI_BLOCKED && ui.sepMode === 'ai' && !remote);
+  $('#btnAiModel').disabled = MOBILE_AI_BLOCKED && browser;
 }
 
 async function refreshLocalServer() {
@@ -478,12 +503,55 @@ async function refreshLocalServer() {
   updateSeparateLabel();
 }
 
+async function refreshRemoteServer() {
+  const row = $('#aiRemoteRow');
+  const text = $('#aiRemoteText');
+  const ids = REMOTE_MODELS.map(([id]) => id);
+  const health = await probeRemoteServer();
+  ui.remoteHealth = health;
+  const available = new Set(health?.availableModels || []);
+  for (const id of ids) {
+    const option = $('#' + ({
+      'remote-mdxnet_voc_ft': 'aiRemoteMdxVocOption',
+      'remote-mdxnet_main': 'aiRemoteMdxMainOption',
+      'remote-htdemucs_ft': 'aiRemoteHtFtOption',
+      'remote-htdemucs': 'aiRemoteHtOption',
+      'remote-htdemucs_6s': 'aiRemoteHt6sOption'
+    })[id]);
+    if (option) option.disabled = !available.has(id);
+  }
+  if (row && text) {
+    row.hidden = ui.sepMode !== 'ai';
+    row.classList.toggle('ready', available.size > 0);
+    row.classList.remove('loading');
+    if (!health || health.status === 'offline') text.textContent = 'iMac server offline — remote models unavailable';
+    else if (available.size) text.textContent = `iMac online · ${health.queueLength || 0} waiting · one job at a time`;
+    else text.textContent = 'iMac online, but model servers are not ready yet';
+  }
+  if (isRemoteModelSelected()) {
+    const selected = REMOTE_MODELS.find(([id]) => id === $('#aiModelSel').value);
+    if (selected) $('#aiModelDesc').textContent = selected[2];
+  }
+  updateSeparateLabel();
+}
+
 async function updateSeparateLabel() {
   const btn = $('#btnSeparateLabel');
   const separateButton = $('#btnSeparate');
   if (ui.sepMode !== 'ai') {
     btn.textContent = 'Separate into stems';
     separateButton.disabled = !separationSourceId();
+    return;
+  }
+  if (isRemoteModelSelected()) {
+    const signedIn = Boolean(window.PRISM_AUTH?.isSignedIn?.());
+    const consent = Boolean($('#remoteAudioConsent')?.checked);
+    const online = Boolean(ui.remoteHealth?.availableModels?.includes($('#aiModelSel').value));
+    btn.textContent = !signedIn ? 'Sign in to use the iMac queue'
+      : !online ? 'iMac model is offline'
+      : !consent ? 'Agree to remote processing to continue'
+      : 'Separate on the iMac';
+    separateButton.disabled = !separationSourceId() || !signedIn || !online || !consent || ui.aiBusy;
     return;
   }
   if (MOBILE_AI_BLOCKED) {
@@ -550,6 +618,11 @@ async function downloadModel(def, onProgress) {
 }
 
 async function refreshAiStatus() {
+  if (isRemoteModelSelected()) {
+    await refreshRemoteServer();
+    applyAiEngineVisibility();
+    return;
+  }
   const def = aiModelDef();
   $('#aiModelDesc').textContent = def.desc;
   $('#aiModelSize').textContent = (def.size / 1048576).toFixed(0) + ' MB';
@@ -687,6 +760,60 @@ async function runAISeparation() {
     try { await refreshAiStatus(); } catch (_) { }
   } finally {
     ui.aiBusy = false;
+  }
+}
+
+async function runRemoteAISeparation() {
+  const srcId = separationSourceId();
+  if (!srcId) { toast('Import audio first', 'err'); return; }
+  const ab = getAudioBuffer(srcId);
+  if (!ab || ui.aiBusy) return;
+
+  const model = $('#aiModelSel').value;
+  if (!window.PRISM_AUTH?.isSignedIn?.()) {
+    toast('Sign in with Google before using the shared iMac models.', 'err');
+    return;
+  }
+  if (!$('#remoteAudioConsent').checked) {
+    toast('Confirm that you agree to send this audio to the iMac.', 'err');
+    return;
+  }
+  if (!ui.remoteHealth?.availableModels?.includes(model)) {
+    await refreshRemoteServer();
+    if (!ui.remoteHealth?.availableModels?.includes(model)) {
+      toast('The iMac model server is offline. Try again later.', 'err');
+      return;
+    }
+  }
+  if (MOBILE_AI_BLOCKED) {
+    const maxSeconds = model.startsWith('remote-mdxnet_') ? 120 : 60;
+    if (ab.duration > maxSeconds) {
+      toast(`For mobile stability, remote ${model.includes('mdxnet') ? 'MDX' : 'Demucs'} jobs are limited to ${maxSeconds} seconds. Use desktop for longer audio.`, 'err');
+      return;
+    }
+  }
+
+  ui.aiBusy = true;
+  $('#remoteAudioConsent').checked = false;
+  $('#btnSeparate').disabled = true;
+  $('#progCancel').onclick = () => toast('The queued iMac job cannot be cancelled here; keep this tab open until it finishes.', '');
+  showProgress('Remote Mac separation', 0.02, 'preparing audio for upload…');
+  try {
+    const wav = audioBufferToWav16(ab);
+    const result = await separateWithRemoteServer(wav, model, (progress, stage) => {
+      setProgress(progress, stage);
+    });
+    hideProgress();
+    await ingestLocalStems(result, srcId);
+    toast(`Separated on the iMac with ${model.replace('remote-', '')}`, 'ok');
+    await refreshRemoteServer();
+  } catch (e) {
+    hideProgress();
+    console.error(e);
+    toast('Remote separation failed: ' + (e?.message || e), 'err');
+  } finally {
+    ui.aiBusy = false;
+    updateSeparateLabel();
   }
 }
 
@@ -1871,11 +1998,11 @@ function restorePrefs() {
       ui.sepMode = p.mode === 'ai' ? 'ai' : p.mode;
       $$('#sepModes .mode').forEach(x => x.classList.toggle('active', x.dataset.mode === ui.sepMode));
     }
-    if (MOBILE_AI_BLOCKED && ui.sepMode === 'ai') {
+    if (p.aiModel && $('#aiModelSel')) $('#aiModelSel').value = p.aiModel;
+    if (MOBILE_AI_BLOCKED && ui.sepMode === 'ai' && !isRemoteModelSelected()) {
       ui.sepMode = 'fast';
       $$('#sepModes .mode').forEach(x => x.classList.toggle('active', x.dataset.mode === 'fast'));
     }
-    if (p.aiModel && $('#aiModelSel')) $('#aiModelSel').value = p.aiModel;
     const map = { fft: 'pFft', center: 'pCenter', harm: 'pHarm', trans: 'pTrans', sharp: 'pSharp', bleed: 'pBleed', res: 'pRes' };
     for (const [k, id] of Object.entries(map)) {
       if (p[k] !== undefined && $('#' + id)) {
