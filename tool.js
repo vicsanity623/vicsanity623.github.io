@@ -210,10 +210,6 @@ function remoteBlockReason(card) {
   const d = state.audioBuffer.duration;
   if (d < 59.5) return { label: 'Too short for the iMac queue', hint: `Queue jobs run on songs 1–5 minutes long — this one is ${fmtTime(d, false)}. Use Instant split in your browser instead.`, disabled: true };
   if (d > 300.5) return { label: 'Too long for the iMac queue', hint: `Queue jobs run on songs up to 5 minutes — this one is ${fmtTime(d, false)}. Trim it first, or use Instant split in your browser.`, disabled: true };
-  if (MOBILE) {
-    const cap = model.startsWith('remote-mdxnet_') ? 120 : 60;
-    if (d > cap) return { label: `Phone limit: ${cap} seconds for queue jobs`, hint: `For mobile stability, iMac jobs on a phone are limited to ${cap} seconds. This song is ${fmtTime(d, false)} — use Instant split, or run it on a computer.`, disabled: true };
-  }
   if (!consentBox.checked) return { label: 'Tick the consent box to continue', hint: 'The iMac queue needs your OK before your song is uploaded for processing.', disabled: true };
   const q = state.health.queueLength || 0;
   return {
@@ -239,17 +235,11 @@ async function updateRunBtn() {
     return;
   }
   if (kind === 'ai-browser') {
-    if (MOBILE) {
-      runBtn.disabled = true;
-      runBtn.textContent = 'AI needs a desktop browser';
-      hint('The full AI model does not have enough memory on a phone. Use Instant split here, or pick a queue job below.', true);
-      return;
-    }
     runBtn.disabled = false;
     runBtn.textContent = state.modelCached ? 'Separate with HTDemucs AI' : `Download model (${Math.round(AI_DEF.size / 1048576)} MB) & separate`;
     hint(state.modelCached
       ? 'Model is cached on this device — runs here with WebGPU, or CPU as a fallback. Nothing is uploaded.'
-      : `First run downloads about ${Math.round(AI_DEF.size / 1048576)} MB once, then your browser keeps it for next time.`);
+      : `First run downloads about ${Math.round(AI_DEF.size / 1048576)} MB once, then your browser keeps it for next time.` + (MOBILE ? ' On phones the model can use a lot of memory — close other tabs first.' : ''));
     return;
   }
   const r = remoteBlockReason(card);
@@ -404,7 +394,6 @@ async function resampleForAi(ab) {
 }
 
 async function runBrowserAi() {
-  if (MOBILE) throw new Error('AI in the browser needs a desktop computer — on a phone, use Instant split or a queue job.');
   const ab = state.audioBuffer;
   state.abort = new AbortController();
   const signal = state.abort.signal;
@@ -776,7 +765,7 @@ function updateModeFlags() {
   const flag = document.querySelector('[data-flag="browser-ai"]');
   if (flag) {
     flag.hidden = !MOBILE;
-    if (MOBILE) flag.textContent = 'Needs a desktop computer';
+    if (MOBILE) flag.textContent = 'Heavier on phones';
   }
 }
 updateModeFlags();
@@ -801,7 +790,6 @@ document.addEventListener('click', e => {
 aiProbe().then(cap => {
   const note = el('browserAiNote');
   if (!note) return;
-  if (MOBILE) { note.textContent = 'Desktop browsers only — phones do not have the memory for the full AI model.'; return; }
   note.textContent = cap && cap.webgpu
     ? 'Runs on this device with WebGPU. If the model is not cached yet, the first split downloads about 166 MB once and your browser keeps it.'
     : 'Runs on this device on the CPU (WebGPU is unavailable here — it still works, just slower). If the model is not cached yet, the first split downloads about 166 MB once.';

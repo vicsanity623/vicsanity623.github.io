@@ -30,7 +30,6 @@ function isMobileBrowser() {
     /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ||
     (n.platform === 'MacIntel' && n.maxTouchPoints > 1);
 }
-const MOBILE_AI_BLOCKED = isMobileBrowser();
 
 const ui = {
   sourceId: null,
@@ -168,7 +167,7 @@ function setSource(id) {
   view.spectroSourceId = id;
   const meta = getBufferMeta(id);
   $('#stemStatus').textContent = meta ? `${meta.duration.toFixed(0)}s · ${(meta.sr / 1000).toFixed(1)}k` : '';
-  $('#btnSeparate').disabled = MOBILE_AI_BLOCKED && ui.sepMode === 'ai';
+  $('#btnSeparate').disabled = false;
   $('#btnMidSide').disabled = false;
   for (const b of ['#utilMid', '#utilSide', '#utilCenterCancel', '#utilNormalize', '#btnExtractBand']) $(b).disabled = false;
   renderStemList();
@@ -486,8 +485,8 @@ function applyAiEngineVisibility() {
   $('#aiRemoteRow').hidden = ui.sepMode !== 'ai';
   $('#remoteConsentWrap').hidden = !remote;
   const mobileWarning = $('#aiMobileWarning');
-  if (mobileWarning) mobileWarning.hidden = !(MOBILE_AI_BLOCKED && ui.sepMode === 'ai' && !remote);
-  $('#btnAiModel').disabled = MOBILE_AI_BLOCKED && browser;
+  if (mobileWarning) mobileWarning.hidden = !(isMobileBrowser() && ui.sepMode === 'ai' && !remote);
+  $('#btnAiModel').disabled = false;
 }
 
 async function refreshLocalServer() {
@@ -552,11 +551,6 @@ async function updateSeparateLabel() {
       : !consent ? 'Agree to remote processing to continue'
       : 'Separate on the iMac';
     separateButton.disabled = !separationSourceId() || !signedIn || !online || !consent || ui.aiBusy;
-    return;
-  }
-  if (MOBILE_AI_BLOCKED) {
-    btn.textContent = 'AI separation needs a desktop';
-    separateButton.disabled = true;
     return;
   }
   if (isLocalModelSelected()) {
@@ -627,14 +621,6 @@ async function refreshAiStatus() {
   $('#aiModelDesc').textContent = def.desc;
   $('#aiModelSize').textContent = (def.size / 1048576).toFixed(0) + ' MB';
   const available = await cacheModelAvailable(def.url);
-  if (MOBILE_AI_BLOCKED) {
-    $('#aiBackend').textContent = 'Desktop only';
-    $('#aiStatus .ai-dot').className = 'ai-dot idle';
-    $('#aiStatusText').textContent = 'AI disabled on phones to prevent memory reloads';
-    $('#btnAiModel').disabled = true;
-    $('#btnAiModel').textContent = 'Use a desktop browser for AI';
-    return;
-  }
   let backend = 'WASM (CPU)';
   try {
     const cap = await aiProbe();
@@ -650,10 +636,6 @@ async function refreshAiStatus() {
 }
 
 async function downloadAiModel(only) {
-  if (MOBILE_AI_BLOCKED) {
-    toast('AI separation is disabled on phones to prevent browser memory crashes. Use Fast, Studio or Deep instead.', 'err');
-    return;
-  }
   const def = aiModelDef();
   if (ui.aiDownloading) return;
   ui.aiDownloading = true;
@@ -699,10 +681,6 @@ async function resampleStereoForAI(ab) {
 }
 
 async function runAISeparation() {
-  if (MOBILE_AI_BLOCKED) {
-    toast('AI separation is disabled on phones to prevent browser memory crashes. Use Fast, Studio or Deep instead.', 'err');
-    return;
-  }
   const srcId = separationSourceId();
   if (!srcId) { toast('Import audio first', 'err'); return; }
   const ab = getAudioBuffer(srcId);
@@ -782,13 +760,6 @@ async function runRemoteAISeparation() {
     await refreshRemoteServer();
     if (!ui.remoteHealth?.availableModels?.includes(model)) {
       toast('The iMac model server is offline. Try again later.', 'err');
-      return;
-    }
-  }
-  if (MOBILE_AI_BLOCKED) {
-    const maxSeconds = model.startsWith('remote-mdxnet_') ? 120 : 60;
-    if (ab.duration > maxSeconds) {
-      toast(`For mobile stability, remote ${model.includes('mdxnet') ? 'MDX' : 'Demucs'} jobs are limited to ${maxSeconds} seconds. Use desktop for longer audio.`, 'err');
       return;
     }
   }
@@ -1999,10 +1970,6 @@ function restorePrefs() {
       $$('#sepModes .mode').forEach(x => x.classList.toggle('active', x.dataset.mode === ui.sepMode));
     }
     if (p.aiModel && $('#aiModelSel')) $('#aiModelSel').value = p.aiModel;
-    if (MOBILE_AI_BLOCKED && ui.sepMode === 'ai' && !isRemoteModelSelected()) {
-      ui.sepMode = 'fast';
-      $$('#sepModes .mode').forEach(x => x.classList.toggle('active', x.dataset.mode === 'fast'));
-    }
     const map = { fft: 'pFft', center: 'pCenter', harm: 'pHarm', trans: 'pTrans', sharp: 'pSharp', bleed: 'pBleed', res: 'pRes' };
     for (const [k, id] of Object.entries(map)) {
       if (p[k] !== undefined && $('#' + id)) {
