@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#08090d">
-  <meta name="description" content="A free browser audio studio with on-device DSP and optional remote AI stem separation. Edit vocals, drums, bass and other on a multitrack timeline.">
+  <meta name="description" content="Drop a song and split it into vocals, drums, bass and more with PRISM, a free AI stem splitter. No account, no credits, full-length downloads. Runs in your browser or on the PRISM iMac queue.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="PRISM — Free AI Stem Splitter & Audio Studio">
-  <meta property="og:description" content="Separate a song into stems and edit them in a complete browser-based audio studio.">
+  <meta property="og:description" content="Separate a song into stems — vocals, drums, bass, guitar, piano — and download them full length. Free, no account, no credits.">
   <meta property="og:image" content="https://vicsanity623.github.io/images/stemseparator.jpeg">
   <link rel="canonical" href="https://vicsanity623.github.io/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -15,8 +15,22 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="tool.css">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5972331036113330" crossorigin="anonymous"></script>
-  <title>PRISM — Free AI Stem Splitter & Audio Studio</title>
+  <title>PRISM — Free AI Stem Splitter: Separate Songs Into Stems in Your Browser</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "PRISM — Free AI Stem Splitter",
+    "url": "https://vicsanity623.github.io/",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web",
+    "browserRequirements": "Requires a modern browser with Web Audio support",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Split a song into stems — vocals, drums, bass and more — with AI running in the browser or on the PRISM iMac queue. Free, no account, full-length downloads."
+  }
+  </script>
 </head>
 <body>
   <header class="site-header">
@@ -26,116 +40,222 @@
     </a>
     <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav id="site-nav" class="site-nav" aria-label="Main navigation">
-      <a href="./#features">Features</a>
+      <a href="#features">How it works</a>
       <a href="how-to.html">How to</a>
       <a href="faq.html">FAQ</a>
       <a href="privacy.html">Privacy</a>
       <span class="auth-control"><button class="auth-button" type="button" data-auth-button>Sign in with Google</button><span class="auth-status" data-auth-status role="status" aria-live="polite"></span></span>
-      <a class="nav-cta" href="studio/">Open studio <span aria-hidden="true">↗</span></a>
+      <a class="nav-cta" href="#tool">Split a song <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
   <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="live-dot"></span> FREE BROWSER AUDIO WORKSTATION</div>
-        <h1>Make space<br>for every <em>sound.</em></h1>
-        <p class="hero-lede">Separate songs into stems, shape the mix, and build something new. Choose local processing or optional remote AI on the PRISM Mac.</p>
-        <div class="hero-actions">
-          <a class="button button-bright" href="studio/">Launch the studio <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="how-to.html">See how it works <span aria-hidden="true">→</span></a>
-          <a class="text-link" href="vocal-remover/">Remove vocals <span aria-hidden="true">→</span></a>
-          <a class="text-link" href="extract-drums/">Extract drums <span aria-hidden="true">→</span></a>
+    <!-- ═══════════ THE TOOL ═══════════ -->
+    <section class="tool-wrap" id="tool">
+      <div class="tool-head">
+        <div class="eyebrow"><span class="live-dot"></span> FREE AI STEM SPLITTER · NO ACCOUNT · NO CREDITS</div>
+        <h1>Drop a song.<br>Get the <em>stems.</em></h1>
+        <p class="tool-lede">One track in, <b>full-length stems out</b> — vocals, drums, bass and more as WAV or MP3. Nothing to install, nothing to pay.</p>
+      </div>
+
+      <!-- Upload card -->
+      <div class="card" id="uploadCard">
+        <div class="card-label-row">
+          <span class="card-step">STEP 01 / CHOOSE A SONG</span>
+          <span class="card-hint">MP3 · WAV · M4A · FLAC · OGG · AAC · OPUS</span>
         </div>
-        <div class="trust-row"><span>LOCAL MODE · NO UPLOADS</span><i></i><span>NO ACCOUNT REQUIRED FOR LOCAL TOOLS</span><i></i><span>FREE TO USE</span></div>
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg,.aac,.opus,.aiff" aria-label="Choose an audio file to split">
+          <span class="dz-icon" aria-hidden="true">↑</span>
+          <span class="dz-title">Tap to choose a song — or drag it here</span>
+          <span class="dz-meta">Stays on your device for browser modes — only queue jobs are uploaded.</span>
+        </label>
+        <p class="file-error" id="fileError" role="alert" hidden></p>
       </div>
-      <div class="hero-art" role="img" aria-label="Audio mixer illuminated in violet light">
-        <div class="art-overlay"></div>
-        <div class="art-caption"><span>01 / LOCAL OR REMOTE — YOUR CHOICE</span><b>Listen closer.</b></div>
-        <div class="waveform" aria-hidden="true"></div>
+
+      <!-- Chosen file -->
+      <div class="card file-card" id="fileCard" hidden>
+        <span class="file-art" aria-hidden="true">♪</span>
+        <span class="file-meta">
+          <span class="file-name" id="fileName">song.mp3</span>
+          <span class="file-sub" id="fileSub">0:00 · 0 MB</span>
+        </span>
+        <button class="icon-btn" type="button" id="btnReplace" title="Choose a different song" aria-label="Choose a different song">↻</button>
+        <button class="icon-btn" type="button" id="btnClear" title="Remove this song" aria-label="Remove this song">✕</button>
       </div>
-      <div class="hero-index"><span>01</span><span class="index-line"></span><span>STEM STUDIO</span></div>
+
+      <!-- Split picker -->
+      <div id="picker" hidden>
+        <h2 class="picker-title">Choose how to split it</h2>
+
+        <div class="mode-grid" role="radiogroup" aria-label="Split mode">
+          <button class="mode-card" type="button" role="radio" aria-checked="false" data-mode="instant" data-kind="dsp">
+            <span class="mode-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M13.2 2 4.6 13.7h5.7L9.3 22l9-12.1h-5.6z"/></svg></span>
+            <span class="mode-title">Instant split</span>
+            <span class="mode-where">web</span>
+          </button>
+
+          <button class="mode-card" type="button" role="radio" aria-checked="false" data-mode="browser-ai" data-kind="ai-browser">
+            <span class="mode-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></span>
+            <span class="mode-title">4-stem</span>
+            <span class="mode-where">web · AI</span>
+            <span class="mode-flag" data-flag="browser-ai" hidden></span>
+          </button>
+
+          <button class="mode-card" type="button" role="radio" aria-checked="false" data-mode="remote-4" data-kind="remote" data-model="remote-htdemucs_ft">
+            <span class="mode-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5a4.5 4.5 0 0 1-.4-9A6.2 6.2 0 0 1 18.3 9 4.3 4.3 0 0 1 17.8 18.5z"/></svg></span>
+            <span class="mode-title">4-stem</span>
+            <span class="mode-where">iMac</span>
+            <span class="chip" data-chip="remote-htdemucs_ft">checking…</span>
+          </button>
+
+          <button class="mode-card" type="button" role="radio" aria-checked="false" data-mode="remote-6" data-kind="remote" data-model="remote-htdemucs_6s">
+            <span class="mode-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5a4.5 4.5 0 0 1-.4-9A6.2 6.2 0 0 1 18.3 9 4.3 4.3 0 0 1 17.8 18.5z"/></svg></span>
+            <span class="mode-title">6-stem</span>
+            <span class="mode-where">iMac</span>
+            <span class="chip" data-chip="remote-htdemucs_6s">checking…</span>
+          </button>
+
+          <button class="mode-card" type="button" role="radio" aria-checked="false" data-mode="remote-2" data-kind="remote" data-model="remote-mdxnet_voc_ft">
+            <span class="mode-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5a4.5 4.5 0 0 1-.4-9A6.2 6.2 0 0 1 18.3 9 4.3 4.3 0 0 1 17.8 18.5z"/></svg></span>
+            <span class="mode-title">2-stem</span>
+            <span class="mode-where">iMac</span>
+            <span class="chip" data-chip="remote-mdxnet_voc_ft">checking…</span>
+          </button>
+        </div>
+
+        <div class="mode-options" id="modeOptions">
+          <!-- Instant: DSP sub-mode -->
+          <div class="opt-block" id="optDsp" hidden>
+            <p class="opt-title">How thorough should it be?</p>
+            <div class="seg" role="group" aria-label="Instant split thoroughness">
+              <button type="button" data-dsp="fast" aria-pressed="false">Fast</button>
+              <button type="button" data-dsp="studio" aria-pressed="true">Studio</button>
+              <button type="button" data-dsp="deep" aria-pressed="false">Deep</button>
+            </div>
+            <p class="seg-note" id="dspNote">Studio — balanced: a good split in a few seconds. Fast is quicker and rougher; Deep runs a second refinement pass and takes longer.</p>
+          </div>
+
+          <!-- Browser AI note -->
+          <div class="opt-block" id="optBrowserAi" hidden>
+            <p class="opt-title">4-stem AI in your browser</p>
+            <p class="seg-note" id="browserAiNote">Runs on this device with WebGPU when available, CPU otherwise. If the model isn't cached yet, the first split downloads about 166 MB once and your browser keeps it.</p>
+          </div>
+
+          <!-- Remote consent -->
+          <label class="consent" id="optConsent" hidden>
+            <input type="checkbox" id="consentBox">
+            <span>I agree to send this song over HTTPS to the PRISM iMac for processing. It is deleted as soon as processing finishes, and the results are kept no longer than 20 minutes. <a href="privacy.html">Privacy details</a></span>
+          </label>
+        </div>
+
+        <div class="run-row">
+          <button class="button-big" type="button" id="runBtn">Split this track</button>
+          <p class="run-hint" id="runHint" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <!-- Processing -->
+      <div class="card" id="processCard" hidden aria-live="polite">
+        <div class="proc-top">
+          <span class="proc-art" aria-hidden="true" id="procArt">⚙</span>
+          <span style="min-width:0">
+            <span class="proc-name" id="procName">song.mp3</span>
+            <span class="proc-state" id="procState">Working…</span>
+          </span>
+        </div>
+        <div class="proc-bar"><div class="proc-fill" id="procFill"></div></div>
+        <p class="proc-stage" id="procStage">Getting ready…</p>
+        <div class="proc-actions">
+          <button class="ghost-btn" type="button" id="procCancel">Cancel</button>
+        </div>
+        <div class="proc-error" id="procError" hidden></div>
+      </div>
+
+      <!-- Results -->
+      <div class="card" id="results" hidden>
+        <div class="res-head">
+          <h2 class="res-title">Your stems</h2>
+          <span class="res-meta" id="resMeta"></span>
+        </div>
+        <div class="transport">
+          <button class="play-btn" type="button" id="playBtn" aria-label="Play">▶</button>
+          <div class="wave-wrap">
+            <canvas id="waveCanvas" width="800" height="148" tabindex="0" role="slider" aria-label="Seek within the song" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
+            <div class="time-row"><span id="tCur">0:00</span><span id="tTot">0:00</span></div>
+          </div>
+        </div>
+        <div class="stem-list" id="stemList"></div>
+        <div class="res-actions">
+          <button class="bright-btn" type="button" id="btnZip">Download all (ZIP)</button>
+          <button class="ghost-btn" type="button" id="btnAgain">Split another way</button>
+          <button class="ghost-btn" type="button" id="btnNew">Start over</button>
+        </div>
+        <p class="res-note">Every stem is full length. Solo (S) or mute (M) a part, drag its slider for level, then save WAV or MP3.</p>
+      </div>
     </section>
 
-    <div class="ad-break" aria-label="Advertisement">
+    <!-- Banner ad — reserved slot, never overlays the tool.
+         Google doesn't serve creatives to localhost (unverified domain) and renders an
+         empty white iframe there, so locally we show a styled placeholder instead.
+         On the real site the slot pushes to AdSense exactly as before. -->
+    <div class="ad-break tool-ad" aria-label="Advertisement">
       <span>ADVERTISEMENT</span>
       <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5972331036113330" data-ad-slot="4287691766" data-ad-format="auto" data-full-width-responsive="true"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      <script>
+        (function () {
+          var box = document.currentScript.closest('.ad-break');
+          var host = location.hostname;
+          var dev = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|::1|\[::1\])$/.test(host);
+          if (dev) { if (box) box.classList.add('ad-dev'); return; }
+          (adsbygoogle = window.adsbygoogle || []).push({});
+        })();
+      </script>
     </div>
 
-    <section class="intro-section" id="features">
-      <div class="section-kicker">A STUDIO IN YOUR BROWSER <span>— NO INSTALL NEEDED</span></div>
-      <div class="intro-grid">
-        <h2>From one mix<br>to <span>your own sound.</span></h2>
-        <p>PRISM brings AI-powered stem separation and hands-on audio editing together. Local modes keep your audio on your device. If you choose a Remote Mac model, your audio is uploaded to the PRISM iMac for processing only after sign-in and consent.</p>
-      </div>
-      <div class="feature-grid">
-        <article class="feature-card feature-large">
-          <div class="feature-icon">✳</div>
-          <span class="card-label">01 / SEPARATE</span>
-          <h3>Four stems.<br>One source.</h3>
-          <p>Run the HTDemucs-FT AI model on your device to split a stereo song into vocals, drums, bass and other. The model is a one-time download, then cached in your browser.</p>
-          <span class="card-foot">WEBGPU + CPU FALLBACK</span>
-        </article>
-        <article class="feature-card">
-          <div class="feature-icon">⌁</div>
-          <span class="card-label">02 / EDIT</span>
-          <h3>A real multitrack timeline.</h3>
-          <p>Trim, split, move and layer audio. Shape tracks with effects, frequency bands and a live analyzer.</p>
-          <span class="card-foot">UNDO · EFFECTS · SPECTROGRAM</span>
-        </article>
-        <article class="feature-card">
-          <div class="feature-icon">⇩</div>
-          <span class="card-label">03 / EXPORT</span>
-          <h3>Keep what you make.</h3>
-          <p>Export a finished mix or individual stems as WAV or MP3, or save a project bundle to continue later.</p>
-          <span class="card-foot">WAV · MP3 · STEMS · PROJECT</span>
-        </article>
-      </div>
-    </section>
-
-    <section class="how-section">
-      <div class="how-visual">
-        <div class="mini-window">
-          <div class="mini-top"><span>PRISM / SESSION 001</span><span>LOCAL PROCESSING ●</span></div>
-          <div class="mini-track"><span>VOCALS</span><div class="track-wave wave-a"></div></div>
-          <div class="mini-track"><span>DRUMS</span><div class="track-wave wave-b"></div></div>
-          <div class="mini-track"><span>BASS</span><div class="track-wave wave-c"></div></div>
-          <div class="mini-track"><span>OTHER</span><div class="track-wave wave-d"></div></div>
-          <div class="mini-playhead"></div>
+    <!-- ═══════════ BELOW THE TOOL (collapsed — the tool is the page) ═══════════ -->
+    <div class="below">
+      <details class="fold" id="features">
+        <summary>How it works</summary>
+        <div class="fold-body">
+          <h2>One song in. Stems out.</h2>
+          <ol class="bsteps bsteps-compact">
+            <li class="bstep"><span>01 / CHOOSE</span><b>Drop a song</b></li>
+            <li class="bstep"><span>02 / SPLIT</span><b>Pick how to split it</b></li>
+            <li class="bstep"><span>03 / KEEP</span><b>Download WAV or MP3</b></li>
+          </ol>
+          <div class="link-row">
+            <a href="how-to.html">Guide →</a>
+            <a href="faq.html">FAQ →</a>
+            <a href="vocal-remover/">Vocal remover →</a>
+            <a href="extract-drums/">Extract drums →</a>
+            <a href="privacy.html">Privacy →</a>
+          </div>
         </div>
-      </div>
-      <div class="how-copy">
-        <div class="section-kicker">YOUR WORKFLOW, SIMPLIFIED</div>
-        <h2>Drop in a track.<br><em>Take it apart.</em></h2>
-        <ol class="steps">
-          <li><span>01</span><div><b>Open the studio</b><p>Works best in a recent desktop browser. No sign-up required to use the editor.</p></div></li>
-          <li><span>02</span><div><b>Load your audio</b><p>Choose a local audio file. Playback, editing and separation stay on your device.</p></div></li>
-          <li><span>03</span><div><b>Separate, edit, export</b><p>Choose AI separation or lighter DSP tools, refine your tracks, then export.</p></div></li>
-        </ol>
-        <a class="button button-outline" href="how-to.html">Read the getting-started guide <span aria-hidden="true">→</span></a>
-      </div>
-    </section>
+      </details>
 
-    <section class="privacy-band">
-      <div class="privacy-symbol">◎</div>
-      <div><div class="section-kicker">YOUR CHOICE, EVERY TIME</div><h2>Choose where audio runs.</h2><p>Local DSP and browser AI process audio on your device. Optional Remote Mac models upload audio over HTTPS to the PRISM iMac only after Google sign-in and explicit consent. Ordinary site advertising may be handled by Google.</p></div>
-      <a href="privacy.html" class="text-link">Privacy details <span aria-hidden="true">→</span></a>
-    </section>
-
-    <section class="faq-teaser">
-      <div><div class="section-kicker">GOOD TO KNOW</div><h2>Questions before<br>you press play?</h2></div>
-      <div class="faq-teaser-right"><p>Learn about model downloads, supported browsers, local processing and what happens to your files.</p><a class="button button-bright" href="faq.html">Visit the FAQ <span aria-hidden="true">→</span></a></div>
-    </section>
+      <details class="fold" id="privacy-fold">
+        <summary>Where your song goes</summary>
+        <div class="fold-body">
+          <p class="fold-note">Instant split and 4-stem web run on your device — nothing is uploaded. Only iMac queue jobs send audio, over HTTPS, and it's deleted as soon as processing finishes. <a href="privacy.html">Privacy Policy</a></p>
+        </div>
+      </details>
+    </div>
   </main>
 
   <footer class="site-footer">
     <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">∿</span><span>PRISM<span class="brand-sub">AUDIO STUDIO</span></span></a>
     <span class="footer-note">A free audio workspace for curious ears.</span>
-    <nav aria-label="Footer navigation"><a href="how-to.html">How to</a><a href="vocal-remover/">Vocal remover</a><a href="extract-drums/">Extract drums</a><a href="faq.html">FAQ</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/vicsanity623/vicsanity623.github.io">Source</a></nav>
+    <nav aria-label="Footer navigation"><a href="how-to.html">How to</a><a href="vocal-remover/">Vocal remover</a><a href="extract-drums/">Extract drums</a><a href="faq.html">FAQ</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="studio/">Studio</a><a href="https://github.com/vicsanity623/vicsanity623.github.io">Source</a></nav>
     <span class="copyright">© 2026 PRISM Audio Studio</span>
   </footer>
-  <script src="site.js"></script>
+
+  <div id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="studio/vendor/lamejs.min.js"></script>
+  <script src="remote-config.js"></script>
+  <script type="module" src="tool.js"></script>
   <script type="module" src="auth.js"></script>
+  <script src="site.js"></script>
 </body>
 </html>

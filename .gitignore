@@ -12,6 +12,8 @@ __pycache__/
 *.py[cod]
 server
 remote-config.js
+PRISM landing tool brief.md
+test.wav
 
 # Local environment files and private credentials
 .env
