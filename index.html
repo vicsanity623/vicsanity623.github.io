@@ -16,6 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="tool.css?v=2">
+  <link rel="stylesheet" href="app-look.css?v=1">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5972331036113330" crossorigin="anonymous"></script>
   <title>PRISM — Free AI Stem Splitter: Separate Songs Into Stems in Your Browser</title>
   <script type="application/ld+json">
@@ -41,9 +42,7 @@
     <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav id="site-nav" class="site-nav" aria-label="Main navigation">
       <a href="#features">How it works</a>
-      <a href="how-to.html">How to</a>
-      <a href="faq.html">FAQ</a>
-      <a href="privacy.html">Privacy</a>
+      <a href="#more">More</a>
       <span class="auth-control"><button class="auth-button" type="button" data-auth-button>Sign in with Google</button><span class="auth-status" data-auth-status role="status" aria-live="polite"></span></span>
       <a class="nav-cta" href="#tool">Split a song <span aria-hidden="true">↗</span></a>
     </nav>
@@ -241,6 +240,49 @@
         </div>
       </details>
     </div>
+
+    <!-- ═══════════ MORE — every other page, in one place ═══════════ -->
+    <section class="more" id="more" aria-labelledby="more-title">
+      <div class="more-head">
+        <span class="more-kicker">MORE</span>
+        <h2 id="more-title">Everything else</h2>
+        <p>Guides, policies and the rest of the PRISM toolkit. The splitter above never needs any of these — they are here when you want them.</p>
+      </div>
+      <div class="more-card">
+        <a class="more-row" href="how-to.html">
+          <span class="more-text"><b>How to</b><small>Step-by-step: pick a mode, split a song, save the stems.</small></span>
+          <span class="more-chev" aria-hidden="true">›</span>
+        </a>
+        <a class="more-row" href="faq.html">
+          <span class="more-text"><b>FAQ</b><small>Formats, quality, limits and what happens to your upload.</small></span>
+          <span class="more-chev" aria-hidden="true">›</span>
+        </a>
+        <a class="more-row" href="privacy.html">
+          <span class="more-text"><b>Privacy</b><small>Where your song goes — and where it doesn't.</small></span>
+          <span class="more-chev" aria-hidden="true">›</span>
+        </a>
+        <a class="more-row" href="terms.html">
+          <span class="more-text"><b>Terms</b><small>The plain-English rules for using PRISM.</small></span>
+          <span class="more-chev" aria-hidden="true">›</span>
+        </a>
+        <a class="more-row" href="studio/">
+          <span class="more-text"><b>Studio</b><small>The full multi-track workspace: layers, effects, export.</small></span>
+          <span class="more-chev" aria-hidden="true">›</span>
+        </a>
+        <a class="more-row" href="vocal-remover/">
+          <span class="more-text"><b>Vocal remover</b><small>Keep the voice, drop the music — or the other way round.</small></span>
+          <span class="more-chev" aria-hidden="true">›</span>
+        </a>
+        <a class="more-row" href="extract-drums/">
+          <span class="more-text"><b>Extract drums</b><small>Pull the kit out of any track in one pass.</small></span>
+          <span class="more-chev" aria-hidden="true">›</span>
+        </a>
+        <a class="more-row" href="https://github.com/vicsanity623/vicsanity623.github.io">
+          <span class="more-text"><b>Source</b><small>PRISM is open — read the code on GitHub.</small></span>
+          <span class="more-chev" aria-hidden="true">›</span>
+        </a>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -253,8 +295,8 @@
   <div id="toasts" aria-live="polite" aria-atomic="false"></div>
 
   <script src="studio/vendor/lamejs.min.js"></script>
-  <script src="remote-config.js?v=2"></script>
-  <script type="module" src="tool.js?v=3"></script>
+  <script src="remote-config.js?v=3"></script>
+  <script type="module" src="tool.js?v=4"></script>
   <script type="module" src="auth.js"></script>
   <script src="site.js"></script>
 </body>

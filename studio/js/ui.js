@@ -21,7 +21,7 @@ import { AI_MODELS } from './demucs/constants.js?v=11';
 import { bandEnergies, integratedLoudness, peakOf, rmsOf, correlation, BAND_RANGES, fmtDb } from './dsp.js?v=11';
 
 import { probeLocalServer, probeAllLocalServers, separateWithLocalServer, audioBufferToWav16, pcmWavToFloat } from './ai-local.js?v=11';
-import { probeRemoteServer, separateWithRemoteServer } from './ai-remote.js?v=12';
+import { probeRemoteServer, separateWithRemoteServer } from './ai-remote.js?v=13';
 
 function isMobileBrowser() {
   const n = navigator;
@@ -543,14 +543,12 @@ async function updateSeparateLabel() {
     return;
   }
   if (isRemoteModelSelected()) {
-    const signedIn = Boolean(window.PRISM_AUTH?.isSignedIn?.());
     const consent = Boolean($('#remoteAudioConsent')?.checked);
     const online = Boolean(ui.remoteHealth?.availableModels?.includes($('#aiModelSel').value));
-    btn.textContent = !signedIn ? 'Sign in to use the iMac queue'
-      : !online ? 'iMac model is offline'
+    btn.textContent = !online ? 'iMac model is offline'
       : !consent ? 'Agree to remote processing to continue'
       : 'Separate on the iMac';
-    separateButton.disabled = !separationSourceId() || !signedIn || !online || !consent || ui.aiBusy;
+    separateButton.disabled = !separationSourceId() || !online || !consent || ui.aiBusy;
     return;
   }
   if (isLocalModelSelected()) {
@@ -748,10 +746,6 @@ async function runRemoteAISeparation() {
   if (!ab || ui.aiBusy) return;
 
   const model = $('#aiModelSel').value;
-  if (!window.PRISM_AUTH?.isSignedIn?.()) {
-    toast('Sign in with Google before using the shared iMac models.', 'err');
-    return;
-  }
   if (!$('#remoteAudioConsent').checked) {
     toast('Confirm that you agree to send this audio to the iMac.', 'err');
     return;

@@ -8,7 +8,7 @@
 import { fmtTime, fmtBytes, toast, download, encodeWavFromInt16, makeZip, STEM_COLORS } from './studio/js/utils.js?v=11';
 import { encodeMp3 } from './studio/js/extra.js?v=11';
 import { engine, ensureCtx, workerRequest, workerCancel, aiProbe, aiLoad, aiSeparate } from './studio/js/audio-engine.js?v=11';
-import { probeRemoteServer, separateWithRemoteServer } from './studio/js/ai-remote.js?v=12';
+import { probeRemoteServer, separateWithRemoteServer } from './studio/js/ai-remote.js?v=13';
 import { audioBufferToWav16, pcmWavToFloat } from './studio/js/ai-local.js?v=11';
 import { AI_MODELS } from './studio/js/demucs/constants.js?v=11';
 
@@ -203,7 +203,6 @@ function hint(text, warn) {
 
 function remoteBlockReason(card) {
   const model = card.dataset.model;
-  if (!signedIn()) return { label: 'Sign in with Google to use the iMac queue', hint: 'Queue jobs run on the PRISM iMac, so they need a Google sign-in. Browser splits never do.', disabled: true };
   if (!state.health || state.health.status === 'offline') return { label: 'The iMac queue is offline', hint: 'Try again in a minute — or split in your browser with Instant split or 4-stem AI.', disabled: true };
   if (!state.health.availableModels?.includes(model)) return { label: 'That model is not ready on the iMac', hint: 'The model server is starting up. Wait a moment and try again, or use a browser split.', disabled: true };
   if (state.file.size > 60 * 1024 * 1024) return { label: 'This file is over the 60 MB limit', hint: `The iMac accepts up to 60 MB — this one is ${fmtBytes(state.file.size)}. Use Instant split or 4-stem AI in your browser instead.`, disabled: true };

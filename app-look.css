@@ -1,0 +1,170 @@
+/* ═══════════════════════════════════════════════════════════════
+   PRISM app-look — restyles the landing page to match the
+   PRISM Android app (near-black, lime accent, big type, rounded
+   cards). Loaded only by index.html: every other page keeps the
+   original site theme. Ad slots, tool behaviour and URLs are
+   untouched — this file is presentation only.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --bg: #0C0C0E;
+  --panel: #17171A;
+  --text: #F4F4F5;
+  --muted: #B4B4BC;
+  --line: rgba(255, 255, 255, .14);
+  --violet: #D6FF3F;   /* app accent takes over both accent slots */
+  --cyan: #D6FF3F;
+  --lime: #D6FF3F;
+  --lime-ink: #14160A;
+}
+
+body { background: #0C0C0E; }
+
+/* ── header ─────────────────────────────────────── */
+.site-header { background: rgba(12, 12, 14, .94); border-bottom-color: rgba(255,255,255,.10); }
+.brand { color: var(--lime); letter-spacing: .12em; font-weight: 800; }
+.brand-mark { background: var(--lime); color: var(--lime-ink); border-radius: 10px; }
+.brand-sub { color: #6E6E78; }
+.site-nav { color: var(--muted); gap: 26px; }
+.site-nav a:hover { color: var(--lime); }
+.site-nav .nav-cta { border-color: rgba(214, 255, 63, .55); border-radius: 999px; color: #fff; }
+.nav-cta span { color: var(--lime); }
+.auth-button:hover:not(:disabled) { border-color: var(--lime); color: #fff; }
+
+/* ── tool head — the app's home screen copy block ─ */
+.tool-head .eyebrow { color: var(--lime); font-weight: 500; }
+.live-dot { background: var(--lime); box-shadow: 0 0 14px rgba(214,255,63,.8); }
+.tool-head h1 { letter-spacing: -.05em; font-weight: 800; }
+.tool-head h1 em { color: var(--lime); -webkit-text-stroke: 0; font-style: normal; }
+.tool-lede { color: var(--muted); }
+.tool-lede b { color: var(--text); }
+
+/* ── cards — flat app surfaces, generous radius ──── */
+.card {
+  background: #17171A;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 24px;
+}
+.card-step { color: var(--lime); }
+
+/* upload */
+.dropzone { border-radius: 18px; border-color: rgba(255,255,255,.28); }
+.dropzone:hover, .dropzone.is-drag { border-color: var(--lime); background: rgba(214,255,63,.05); }
+.dropzone:focus-within { outline-color: var(--lime); }
+.dz-icon { background: var(--lime); color: var(--lime-ink); border-radius: 14px; font-weight: 800; }
+.dz-title { color: var(--text); }
+.dz-meta { color: var(--muted); }
+
+.file-art { background: #24242A; border-color: rgba(255,255,255,.10); }
+.icon-btn { background: #24242A; border-color: rgba(255,255,255,.14); color: var(--muted); }
+.icon-btn:hover { border-color: var(--lime); color: #fff; }
+
+/* picker */
+.picker-title { color: var(--text); }
+.mode-card { background: #17171A; border-color: rgba(255,255,255,.10); border-radius: 18px; }
+.mode-card:hover:not(:disabled) { border-color: rgba(214,255,63,.5); }
+.mode-card:focus-visible { outline-color: var(--lime); }
+.mode-card[aria-checked=true] {
+  border-color: var(--lime);
+  background: rgba(214,255,63,.07);
+  box-shadow: inset 0 0 0 1px rgba(214,255,63,.45);
+}
+.mode-ico { background: #24242A; border-color: rgba(255,255,255,.10); color: var(--lime); }
+.mode-card[data-kind=dsp] .mode-ico { color: var(--lime); }
+.mode-card[data-kind=ai-browser] .mode-ico { color: var(--lime); }
+.mode-card[data-kind=remote] .mode-ico { color: var(--lime); }
+.chip.ok { color: var(--lime); border-color: rgba(214,255,63,.45); }
+.chip.wait { color: var(--lime); border-color: rgba(214,255,63,.45); }
+
+.opt-block, .consent { background: #101013; border-color: rgba(255,255,255,.10); border-radius: 18px; }
+.seg button { background: #24242A; border-color: rgba(255,255,255,.14); color: var(--muted); border-radius: 14px; }
+.seg button[aria-pressed=true] { background: var(--lime); border-color: var(--lime); color: var(--lime-ink); }
+.seg button:focus-visible { outline-color: var(--lime); }
+.seg-note, .consent { color: var(--muted); }
+.consent input { accent-color: var(--lime); }
+.consent a { color: var(--lime); }
+
+/* primary actions — the app's lime pill buttons */
+.button-big {
+  background: var(--lime);
+  color: var(--lime-ink);
+  border-radius: 999px;
+  min-height: 58px;
+  font-weight: 800;
+}
+.button-big:hover:not(:disabled) { filter: brightness(1.06); }
+.button-big:focus-visible { outline-color: var(--lime); }
+
+/* processing */
+.proc-art { background: #24242A; border-color: rgba(255,255,255,.10); }
+.proc-state { color: var(--lime); }
+.proc-fill { background: var(--lime); }
+.ghost-btn { border-color: rgba(255,255,255,.22); color: var(--text); border-radius: 999px; }
+.ghost-btn:hover { border-color: var(--lime); color: #fff; }
+.ghost-btn:focus-visible { outline-color: var(--lime); }
+
+/* results */
+.play-btn { background: var(--lime); color: var(--lime-ink); }
+.play-btn:focus-visible { outline-color: var(--lime); }
+#waveCanvas:focus-visible { outline-color: var(--lime); }
+.sq[aria-pressed=true] { background: var(--lime); border-color: var(--lime); color: var(--lime-ink); }
+.sq:focus-visible { outline-color: var(--lime); }
+.stem-vol { accent-color: var(--lime); }
+.pill:hover { border-color: var(--lime); color: #fff; }
+.pill:focus-visible { outline-color: var(--lime); }
+.bright-btn { background: var(--lime); color: var(--lime-ink); border-radius: 999px; }
+.bright-btn:hover { background: #E4FF7A; }
+.bright-btn:focus-visible { outline-color: var(--lime); }
+
+/* toasts */
+.toast.ok { border-color: rgba(214,255,63,.5); }
+
+/* ── folds + footer ─────────────────────────────── */
+.fold { background: #17171A; border-color: rgba(255,255,255,.09); border-radius: 20px; }
+.fold summary::after { color: var(--lime); }
+.fold summary:focus-visible { outline-color: var(--lime); }
+.fold-note a, .fold-note { color: var(--muted); }
+.fold-note a { color: var(--lime); }
+.bstep { background: #17171A; border-color: rgba(255,255,255,.09); border-radius: 18px; }
+.bstep span { color: var(--lime); }
+.link-row a { border-color: rgba(255,255,255,.18); color: var(--text); border-radius: 999px; }
+.link-row a:hover { border-color: var(--lime); color: #fff; }
+
+.site-footer { background: #0C0C0E; border-top-color: rgba(255,255,255,.10); }
+.site-footer nav a:hover { color: var(--lime); }
+
+/* ═══════════ MORE SECTION — the app's Settings list ═══════════ */
+.more { max-width: 1120px; margin: 0 auto; padding: 10px clamp(16px,4vw,40px) 30px; }
+.more-head { max-width: 640px; margin-bottom: 20px; }
+.more-kicker { font: 10px var(--mono); letter-spacing: .14em; color: var(--lime); }
+.more-head h2 { font-size: clamp(26px,5vw,40px); letter-spacing: -.04em; margin: 10px 0 8px; font-weight: 800; }
+.more-head p { color: var(--muted); font-size: 14px; margin: 0; line-height: 1.7; }
+
+.more-card {
+  background: #17171A;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 24px;
+  overflow: hidden;
+}
+.more-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px clamp(16px,3vw,24px);
+  border-top: 1px solid rgba(255,255,255,.08);
+  transition: background .15s;
+}
+.more-row:first-child { border-top: none; }
+.more-row:hover { background: rgba(214,255,63,.05); }
+.more-row:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
+.more-text { min-width: 0; flex: 1; }
+.more-text b { display: block; font-size: 15.5px; font-weight: 800; letter-spacing: -.01em; color: var(--text); }
+.more-text small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+.more-chev { color: var(--lime); font-size: 22px; font-weight: 400; line-height: 1; flex: none; }
+.more-row:hover .more-chev { transform: translateX(3px); }
+.more-chev { transition: transform .15s; }
+
+@media (max-width: 600px) {
+  .more-row { padding: 16px; gap: 13px; }
+  .more-text b { font-size: 15px; }
+}

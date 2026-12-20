@@ -1,13 +1,21 @@
-/* PRISM — authenticated remote Mac inference client */
+/* PRISM — remote Mac inference client (anonymous by default; sign-in optional) */
 
 function baseUrl() {
   return String(window.PRISM_REMOTE_AI?.baseUrl || "").replace(/\/+$/, "");
 }
 
+// The queue is open to anyone. A Google sign-in is optional — when present it
+// is attached for a higher per-day allowance; when absent the request is anonymous.
 async function getToken() {
-  const token = await window.PRISM_AUTH?.getIdToken?.();
-  if (!token) throw new Error("Sign in with Google to use remote models.");
-  return token;
+  try {
+    return (await window.PRISM_AUTH?.getIdToken?.()) || null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function authHeaders(token, extra = {}) {
+  return token ? { ...extra, Authorization: `Bearer ${token}` } : { ...extra };
 }
 
 export async function probeRemoteServer(timeoutMs = 1600) {
@@ -61,10 +69,7 @@ export async function separateWithRemoteServer(wavBytes, modelId, onProgress, si
   const token = await getToken();
   const startResponse = await fetch(`${base}/api/jobs?model=${encodeURIComponent(modelId)}`, {
     method: "POST",
-    headers: {
-      "Authorization": `Bearer ${token}`,
-      "Content-Type": "audio/wav"
-    },
+    headers: authHeaders(token, { "Content-Type": "audio/wav" }),
     body: wavBytes,
     signal
   });
@@ -80,7 +85,7 @@ export async function separateWithRemoteServer(wavBytes, modelId, onProgress, si
   while (Date.now() < deadline) {
     await wait(1800);
     const statusResponse = await fetch(`${base}/api/jobs/${encodeURIComponent(job.jobId)}`, {
-      headers: { "Authorization": `Bearer ${token}` },
+      headers: authHeaders(token),
       cache: "no-store",
       signal
     });
@@ -101,7 +106,7 @@ export async function separateWithRemoteServer(wavBytes, modelId, onProgress, si
     if (status.state === "done" || status.state === "downloaded") {
       onProgress?.(0.94, "downloading stems from your iMac…");
       const resultResponse = await fetch(`${base}/api/jobs/${encodeURIComponent(job.jobId)}/result`, {
-        headers: { "Authorization": `Bearer ${token}` },
+        headers: authHeaders(token),
         cache: "no-store",
         signal
       });
